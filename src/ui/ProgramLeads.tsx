@@ -34,7 +34,7 @@ import { OTHER_EXCLUSION_REASON } from '../demo-data/exclusion-reasons';
 import type { SchemaField } from '../demo-data/fields';
 import { getLeadFieldValue, getLeadPresetColumns, getLeadPresetColumnValue, getLeadPresetFields, leadCardFieldId, type LeadPresetColumn } from '../demo-data/lead-preset-fields';
 import {
-  canApplyPreset, canEditPreset, getPresetAccess, hasProgramPermission, presetFilterNameError, presetNameError,
+  canApplyPreset, canEditPreset, getPresetAccess, hasProgramPermission, presetFilterAppliesToRole, presetFilterNameError, presetNameError,
   leadsDemoLeaderPresetId,
   type DemoPresetUser, type DemoProgramPermission, type LeadPreset, type LeadPresetDraft, type LeadPresetFilter, type PresetDisplay,
 } from '../demo-data/lead-presets';
@@ -387,6 +387,10 @@ export function ProgramLeads({ program, user, users, profileId, onNavigate }: {
     ? requestedView : defaultView;
   const activePreset = presetById.get(view);
   const canEditActivePreset = activePreset && canEdit && canEditPreset(activePreset, user.id, canManage);
+  const presetRole = canManage ? 'manager' : 'hr';
+  const applicablePresetFilters = useMemo(() => activePreset?.filters.filter((filter) => (
+    presetFilterAppliesToRole(filter, presetRole)
+  )) ?? [], [activePreset, presetRole]);
   const activeDisplay = display.find(({ id }) => id === view);
   useEffect(() => {
     if (view !== requestedView) setView(view);
@@ -415,10 +419,10 @@ export function ProgramLeads({ program, user, users, profileId, onNavigate }: {
   const presetSelection = useMemo(() => {
     if (!activePreset) return undefined;
     const { disabledFilters, disabledConditions } = activeDisplay ?? {};
-    const enabled = activePreset.filters.flatMap((filter) => disabledFilters?.includes(filter.id) ? []
+    const enabled = applicablePresetFilters.flatMap((filter) => disabledFilters?.includes(filter.id) ? []
       : filter.conditions.filter((condition) => !disabledConditions?.includes(condition.id)));
     return selectPresetCandidates(leads, [...(activePreset.selectionConditions ?? []), ...enabled], presetFields);
-  }, [activePreset, activeDisplay, leads, presetFields]);
+  }, [activePreset, applicablePresetFilters, activeDisplay, leads, presetFields]);
   const activeError = presetSelection?.error;
   const query = controller.searchValue.trim().toLocaleLowerCase('ru');
   const filterValues = controller.filters.values;
@@ -750,11 +754,12 @@ export function ProgramLeads({ program, user, users, profileId, onNavigate }: {
     setSavingConditions(true);
     try {
       const next = await updatePresetSnapshot(program.id, (current) => {
-        const { latestUser } = latestAccess();
+        const { canManage, latestUser } = latestAccess();
         const presets = current.presets.filter((preset) => canApplyPreset(preset, latestUser, program.id));
         const preset = presets.find(({ id }) => id === presetId);
         const filter = preset?.filters.find(({ id }) => id === filterId);
-        if (!preset || !filter || (conditionId && !filter.conditions.some(({ id }) => id === conditionId))) {
+        if (!preset || !filter || !presetFilterAppliesToRole(filter, canManage ? 'manager' : 'hr')
+          || (conditionId && !filter.conditions.some(({ id }) => id === conditionId))) {
           throw new Error('Фильтр пресета недоступен');
         }
         const userDisplay = presetDisplayFor(presets, current.display[user.id] ?? []).map((item) => {
@@ -986,12 +991,14 @@ export function ProgramLeads({ program, user, users, profileId, onNavigate }: {
           note: exclusion && `Причина исключения — ${exclusion.reason}${exclusion.comment ? ` · ${exclusion.comment}` : ''}` } }} />;
   }
 
-  const presetFilters = canEdit && activePreset && (canEditActivePreset || activePreset.filters.length > 0) && (
+  const toolbarFilters = canEditActivePreset ? activePreset.filters : applicablePresetFilters;
+  const presetFilters = canEdit && activePreset && (canEditActivePreset || toolbarFilters.length > 0) && (
     <div className="preset-condition-toolbar" role="group" aria-label="Фильтры пресета">
-      {activePreset.filters.map((filter, index) => {
-        const name = filter.name || `Фильтр ${index + 1}`;
+      {toolbarFilters.map((filter) => {
+        const name = filter.name || `Фильтр ${activePreset.filters.indexOf(filter) + 1}`;
         const target = { presetId: activePreset.id, filter: { ...filter, name } };
         return <LeadPresetConditionMenu key={`${activePreset.id}-${filter.id}`} name={name}
+          canApply={presetFilterAppliesToRole(filter, presetRole)}
           enabled={!activeDisplay?.disabledFilters?.includes(filter.id)} conditions={filter.conditions} fields={presetFields}
           disabledConditions={activeDisplay?.disabledConditions ?? []} saving={savingConditions}
           onToggle={(enabled) => { void togglePresetFilter(activePreset.id, filter.id, enabled); }}

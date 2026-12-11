@@ -158,3 +158,49 @@ test('adds a filter to an existing preset from the filter toolbar', async ({ pag
   await expect(existing).toHaveAttribute('aria-pressed', 'false');
   await expect(page.getByRole('cell', { name: 'Уфа', exact: true }).first()).toBeVisible();
 });
+
+test('preserves selected filter roles and applies its conditions only for those roles', async ({ page }) => {
+  await page.goto('/demo/leads');
+  const filters = page.getByRole('group', { name: 'Фильтры пресета' });
+  const chip = filters.getByRole('button', { name: 'Chips', exact: true });
+  const editor = page.getByRole('dialog').filter({ has: page.getByRole('heading', { name: 'Редактирование фильтра', exact: true }) });
+  const rolePicker = editor.getByRole('button', { name: /^Выбранные роли/ });
+  const save = editor.getByRole('button', { name: 'Сохранить', exact: true });
+  const hr = 'HR';
+  const manager = 'HR с правом управления';
+
+  async function editFilter() {
+    const actions = 'Действия с фильтром «Chips»';
+    await filters.getByRole('button', { name: actions, exact: true }).click();
+    await page.getByRole('dialog', { name: actions, exact: true }).getByRole('button', { name: 'Редактировать' }).click();
+  }
+
+  await expect(chip).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('cell', { name: 'Уфа', exact: true })).toHaveCount(0);
+  await editFilter();
+  await expect(rolePicker.getByText(hr, { exact: true })).toBeVisible();
+  await expect(rolePicker.getByText(manager, { exact: true })).toBeVisible();
+  await rolePicker.press('Enter');
+  const roleOptions = page.getByRole('group', { name: 'Выбранные роли', exact: true });
+  await roleOptions.getByRole('checkbox', { name: manager, exact: true }).uncheck();
+  await page.keyboard.press('Escape');
+  await expect(roleOptions).toBeHidden();
+  await save.click();
+
+  await expect(chip).toBeDisabled();
+  await expect(page.getByRole('cell', { name: 'Уфа', exact: true }).first()).toBeVisible();
+  await page.reload();
+  await expect(chip).toBeDisabled();
+  await editFilter();
+  await expect(rolePicker.getByText(hr, { exact: true })).toBeVisible();
+  await expect(rolePicker.getByText(manager, { exact: true })).toHaveCount(0);
+  await editor.getByRole('button', { name: 'Отмена', exact: true }).click();
+
+  await page.getByRole('button', { name: 'Меню аккаунта' }).click();
+  await page.getByText('Сменить демо-аккаунт', { exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: /Анна Орлова/ }).click();
+  await page.getByRole('button', { name: 'Дмитрий Лебедев', exact: true }).click();
+  await expect(chip).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('cell', { name: 'Казань', exact: true }).first()).toBeVisible();
+  await expect(page.getByRole('cell', { name: 'Уфа', exact: true })).toHaveCount(0);
+});

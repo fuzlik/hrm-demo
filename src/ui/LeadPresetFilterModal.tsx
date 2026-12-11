@@ -47,7 +47,7 @@ export function LeadPresetFilterModal({ filter, fields, creating = false, onSave
       <form className="lead-preset-create-body lead-preset-filters" id={formId} noValidate onSubmit={submit}>
         <fieldset className="preset-form-fields" disabled={saving}>
           <LeadPresetFilterFields label="Настройки фильтра" filter={draft} fields={fields} showErrors={showErrors}
-            showFieldPicker={false} onChange={setDraft} />
+            showFieldPicker={false} showRolePicker={!creating} onChange={setDraft} />
         </fieldset>
       </form>
     </Modal>

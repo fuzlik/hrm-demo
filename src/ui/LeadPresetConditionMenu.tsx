@@ -6,9 +6,12 @@ import { resolvePresetField } from '../demo-data/lead-preset-fields';
 import { comparisonLabels, type PresetCondition } from '../demo-data/lead-presets';
 import { conditionComparisons, conditionOptions } from '../scenario/lead-preset-selection';
 
-export function LeadPresetConditionMenu({ name, enabled, conditions, fields, disabledConditions, saving, onToggle, onConditionToggle, onEdit, onDelete }: {
+export function LeadPresetConditionMenu({
+  name, enabled, canApply, conditions, fields, disabledConditions, saving, onToggle, onConditionToggle, onEdit, onDelete,
+}: {
   name: string;
   enabled: boolean;
+  canApply: boolean;
   conditions: PresetCondition[];
   fields: ReadonlyMap<string, SchemaField>;
   disabledConditions: string[];
@@ -20,8 +23,9 @@ export function LeadPresetConditionMenu({ name, enabled, conditions, fields, dis
 }) {
   const fieldId = useId();
   const [open, setOpen] = useState(false);
-  const active = enabled && conditions.some(({ id }) => !disabledConditions.includes(id));
+  const active = canApply && enabled && conditions.some(({ id }) => !disabledConditions.includes(id));
   const showConditions = conditions.length > 1;
+  const unavailable = canApply ? undefined : 'Фильтр доступен только выбранным ролям';
   const label = <><span>{name}</span>
     <Counter className="preset-count" count={conditions.length} size="xs" variant="neutral" aria-hidden="true" />
   </>;
@@ -31,14 +35,14 @@ export function LeadPresetConditionMenu({ name, enabled, conditions, fields, dis
       {showConditions ? <Popover>
         <Popover.Trigger>
           <button type="button" className="preset-filter-name" title={name}
-            aria-label={`Условия фильтра «${name}»`} aria-description={active ? 'Фильтр включён' : 'Фильтр выключен'}>
+            aria-label={`Условия фильтра «${name}»`} aria-description={unavailable ?? (active ? 'Фильтр включён' : 'Фильтр выключен')}>
             {label}
           </button>
         </Popover.Trigger>
         <Popover.Content align="start" aria-label={`Условия фильтра «${name}»`} matchTriggerWidth={false}>
           <Popover.Surface className="lead-preset-menu">
             <div className="preset-condition-option">
-              <CheckBox id={fieldId} size="xs" checked={active} disabled={saving}
+              <CheckBox id={fieldId} size="xs" checked={active} disabled={saving || !canApply}
                 onChange={(event) => onToggle(event.target.checked)} />
               <label htmlFor={fieldId}>Применять фильтр</label>
             </div>
@@ -55,7 +59,7 @@ export function LeadPresetConditionMenu({ name, enabled, conditions, fields, dis
                 const id = `${fieldId}-${index}`;
 
                 return <div key={condition.id} className="preset-condition-option">
-                  <CheckBox id={id} size="xs" checked={!disabledConditions.includes(condition.id)} disabled={saving}
+                  <CheckBox id={id} size="xs" checked={canApply && !disabledConditions.includes(condition.id)} disabled={saving || !canApply}
                     onChange={(event) => onConditionToggle(condition.id, event.target.checked)} />
                   <label htmlFor={id}>
                     {label}
@@ -66,8 +70,8 @@ export function LeadPresetConditionMenu({ name, enabled, conditions, fields, dis
             </Popover.ScrollArea>
           </Popover.Surface>
         </Popover.Content>
-      </Popover> : <button type="button" className="preset-filter-name" title={name}
-        aria-pressed={active} disabled={saving} onClick={() => onToggle(!active)}>
+    </Popover> : <button type="button" className="preset-filter-name" title={unavailable ?? name}
+        aria-pressed={active} aria-description={unavailable} disabled={saving || !canApply} onClick={() => onToggle(!active)}>
         {label}
       </button>}
       {onEdit && <Popover open={open} onOpenChange={setOpen}>

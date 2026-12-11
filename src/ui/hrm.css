@@ -2470,6 +2470,46 @@ div:has(> .program-owner-filter) {
   line-height: 22px;
 }
 
+.lead-preset-filter-roles .lead-preset-multi-trigger {
+  --size-input-md-padding-x: 17px;
+  --size-input-md-gap-body: 12px;
+}
+
+.lead-preset-filter-roles[data-selected='true'] .lead-preset-multi-trigger > span:first-child {
+  translate: 0 11px;
+  line-height: 18px;
+}
+
+.lead-preset-filter-roles[data-selected='true'] .lead-preset-multi-trigger > div:nth-child(2) > div:first-child {
+  height: 33px;
+}
+
+.lead-preset-filter-roles[data-selected='true'] .lead-preset-multi-trigger > div:nth-child(2) > div:nth-child(2) {
+  gap: 6px;
+  padding-block-end: 11px;
+}
+
+.lead-preset-filter-roles[data-selected='true'] .lead-preset-multi-trigger > div:nth-child(2) > div:nth-child(2) > span {
+  padding-inline: 11px;
+}
+
+.lead-preset-filter-roles[data-selected='true'] .lead-preset-multi-trigger > div:last-child {
+  padding-block-start: 20px;
+}
+
+.lead-preset-filter-modal:not(.lead-preset-filter-create-modal) .preset-required-pending :is(.text-hint, .text-secondary) {
+  color: var(--text-basic-secondary);
+}
+
+.lead-preset-filter-modal:not(.lead-preset-filter-create-modal) .preset-required-pending .lucide-chevron-down {
+  color: var(--text-basic-complementary);
+}
+
+.lead-preset-filter-modal:not(.lead-preset-filter-create-modal) .lead-preset-condition h3 {
+  font-size: 14px;
+  line-height: 18px;
+}
+
 .lead-preset-filter-modal .lead-preset-condition .preset-condition-heading,
 .lead-preset-filter-modal .preset-condition-heading .preset-editor-remove {
   min-height: 20px;

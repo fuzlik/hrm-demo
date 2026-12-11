@@ -33,6 +33,11 @@ function isStringList(value: unknown): value is string[] {
   return Array.isArray(value) && value.every((item) => typeof item === 'string');
 }
 
+function rolesFrom(value: unknown) {
+  if (!isStringList(value)) return undefined;
+  return presetRoles.map(({ value: role }) => role).filter((role) => value.includes(role));
+}
+
 function conditionFrom(value: unknown): PresetCondition[] {
   if (!isRecord(value) || typeof value.id !== 'string'
     || (value.field !== null && typeof value.field !== 'string')
@@ -54,9 +59,8 @@ function visibilityFrom(value: Record<string, unknown>): PresetVisibility {
   if (isRecord(visibility) && visibility.kind === 'personal') return { kind: 'personal' };
   if (isRecord(visibility) && visibility.kind === 'shared' && (visibility.audience === 'all' || visibility.audience === 'selected')
     && isStringList(visibility.recipients)) {
-    const roles = isStringList(visibility.roles) ? visibility.roles : [];
     return { kind: 'shared', audience: visibility.audience, recipients: visibility.recipients,
-      roles: presetRoles.map(({ value }) => value).filter((role) => roles.includes(role)) };
+      roles: rolesFrom(visibility.roles) ?? [] };
   }
   return isStringList(value.users) && value.users.length
     ? { kind: 'shared', audience: 'selected', recipients: value.users }
@@ -76,6 +80,7 @@ function filterFrom(value: unknown): LeadPresetFilter | undefined {
     id: value.id,
     name: value.name,
     fieldIds: isStringList(value.fieldIds) ? value.fieldIds : undefined,
+    roles: rolesFrom(value.roles),
     conditions,
   };
 }

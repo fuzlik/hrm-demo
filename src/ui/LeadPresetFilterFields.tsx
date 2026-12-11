@@ -3,7 +3,7 @@ import { Plus, Trash2 } from 'lucide-react';
 import type { Ref } from 'react';
 import type { SchemaField } from '../demo-data/fields';
 import { presetFieldOptions } from '../demo-data/lead-preset-fields';
-import { presetFilterNameError, type LeadPresetFilter, type PresetCondition } from '../demo-data/lead-presets';
+import { presetFilterNameError, presetRoles, type LeadPresetFilter, type PresetCondition } from '../demo-data/lead-presets';
 import { validatePresetCondition } from '../scenario/lead-preset-selection';
 import { LeadPresetCondition } from './LeadPresetCondition';
 import { LeadPresetMultiSelect } from './LeadPresetMultiSelect';
@@ -39,18 +39,21 @@ export function LeadPresetConditions({ conditions, fields, fieldIds, showErrors,
   </div>;
 }
 
-export function LeadPresetFilterFields({ filter, fields, label, nameRef, showErrors, showFieldPicker = true, onChange, onDelete }: {
+export function LeadPresetFilterFields({ filter, fields, label, nameRef, showErrors,
+  showFieldPicker = true, showRolePicker = false, onChange, onDelete }: {
   filter: LeadPresetFilter;
   fields: ReadonlyMap<string, SchemaField>;
   label: string;
   nameRef?: Ref<HTMLInputElement>;
   showErrors: boolean;
   showFieldPicker?: boolean;
+  showRolePicker?: boolean;
   onChange: (update: (current: LeadPresetFilter) => LeadPresetFilter) => void;
   onDelete?: () => void;
 }) {
   const nameError = showErrors ? presetFilterNameError(filter.name) : undefined;
   const fieldIds = filter.fieldIds ?? [];
+  const roles = filter.roles ?? presetRoles.map(({ value }) => value);
 
   return <section className="lead-preset-filter" aria-label={label}>
     <div className="preset-condition-heading preset-filter-heading">
@@ -65,6 +68,12 @@ export function LeadPresetFilterFields({ filter, fields, label, nameRef, showErr
       <LeadPresetMultiSelect label="Поля для фильтра" options={presetFieldOptions(fields)} value={fieldIds}
         onChange={(selection) => onChange((current) => ({ ...current, fieldIds: selection }))} />
     </div>}
+    {showRolePicker && (
+      <div className="lead-preset-filter-roles" data-selected={roles.length > 0}>
+        <LeadPresetMultiSelect label="Выбранные роли" options={presetRoles} value={roles}
+          onChange={(roles) => onChange((current) => ({ ...current, roles }))} />
+      </div>
+    )}
     <LeadPresetConditions conditions={filter.conditions} fields={fields} fieldIds={fieldIds} showErrors={showErrors} requireOne
       onChange={(conditions) => onChange((current) => ({ ...current, conditions }))} />
   </section>;

@@ -26,7 +26,13 @@ export type PresetCondition = {
   query: PresetValue;
 };
 
-export type LeadPresetFilter = { id: string; name: string; fieldIds?: string[]; conditions: PresetCondition[] };
+export type LeadPresetFilter = {
+  id: string;
+  name: string;
+  fieldIds?: string[];
+  roles?: PresetRole[];
+  conditions: PresetCondition[];
+};
 
 export function presetFilterNameError(name: string) {
   const trimmed = name.trim();
@@ -43,6 +49,10 @@ export const presetRoles = [
   { value: 'manager', label: 'HR с правом управления' },
 ] as const;
 export type PresetRole = typeof presetRoles[number]['value'];
+
+export function presetFilterAppliesToRole(filter: LeadPresetFilter, role: PresetRole) {
+  return !filter.roles?.length || filter.roles.includes(role);
+}
 
 export type LeadPresetDraft = {
   name: string;
