@@ -1,0 +1,100 @@
+.duplicate-keys-table {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+}
+
+/* The kit gives its checkbox and action cells a fixed height. */
+.duplicate-keys-table :is(thead th, tbody tr:has(.lead-value) td) {
+  min-height: 51px !important;
+  height: 51px !important;
+}
+
+.duplicate-keys-table :is(th, td):first-child > div {
+  max-height: 51px;
+}
+
+.duplicate-keys-toolbar > div:first-child {
+  padding: 15px 16px;
+}
+
+.duplicate-keys-toolbar-row {
+  flex-wrap: nowrap;
+  gap: var(--spacing-5, 12px);
+}
+
+.duplicate-keys-toolbar-row .programs-count {
+  white-space: nowrap;
+}
+
+.duplicate-keys-actions {
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+}
+
+.duplicate-keys-actions-menu {
+  width: min(211px, calc(100vw - 24px));
+  padding: 8px;
+}
+
+.duplicate-key-modal {
+  width: min(444px, calc(100vw - 32px));
+}
+
+.duplicate-key-modal :is(h2, p) {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.duplicate-key-create-modal p {
+  width: calc(100% + 40px);
+}
+
+.duplicate-key-modal-body {
+  display: grid;
+  gap: 12px;
+  padding: 16px 20px;
+}
+
+.duplicate-key-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  width: 100%;
+}
+
+.duplicate-key-modal > div:has(.duplicate-key-modal-actions) {
+  min-height: 72px;
+  padding: 16px 20px;
+}
+
+.duplicate-key-fields-popover {
+  width: min(289px, calc(100vw - 32px));
+}
+
+.duplicate-key-fields-options {
+  padding: 8px;
+}
+
+.duplicate-key-field-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding-inline: 10px;
+  font-size: 14px;
+}
+
+.duplicate-key-field-option label {
+  flex: 1;
+  padding-block: 8px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.duplicate-key-select-all {
+  min-height: 46px;
+  margin-block: 3px 8px;
+  border-bottom: 1px solid var(--line-basic-generic, #e6e6e6);
+}

@@ -28,12 +28,14 @@ import type { CandidateFormLeaveGuard } from './SettingsCandidateCreate';
 import {
   isProgramSection,
   programHref,
+  programSettingsHref,
   programsHref,
   readAppSection,
   readCandidateCardId,
   readCandidateProfileId,
   readProgramId,
   readProgramSection,
+  readProgramSettingsSection,
   readSurveyBuilder,
   readSurveyId,
   settingsHref,
@@ -109,6 +111,7 @@ export function HrmDemo({ holidayEffectsEnabled, onHolidayEffectsChange }: {
   const [appSection, setAppSection] = useState<AppSection>(readAppSection);
   const [programId, setProgramId] = useState(readProgramId);
   const [section, setSection] = useState(readProgramSection);
+  const [settingsSection, setSettingsSection] = useState(readProgramSettingsSection);
   const [candidateId, setCandidateId] = useState(readCandidateCardId);
   const [profileId, setProfileId] = useState(readCandidateProfileId);
   const [surveyId, setSurveyId] = useState(readSurveyId);
@@ -179,6 +182,7 @@ export function HrmDemo({ holidayEffectsEnabled, onHolidayEffectsChange }: {
     setAppSection(readAppSection());
     setProgramId(readProgramId());
     setSection(readProgramSection());
+    setSettingsSection(readProgramSettingsSection());
     setCandidateId(readCandidateCardId());
     setProfileId(readCandidateProfileId());
     setSurveyId(readSurveyId());
@@ -206,7 +210,9 @@ export function HrmDemo({ holidayEffectsEnabled, onHolidayEffectsChange }: {
 
       const approved = approvedIndex !== undefined && approvedIndex === nextIndex;
       approvedIndex = undefined;
-      const leavingRoute = window.location.pathname !== new URL(routeHref.current).pathname;
+      const previousRoute = new URL(routeHref.current);
+      const leavingRoute = window.location.pathname !== previousRoute.pathname
+        || new URLSearchParams(window.location.search).get('settings') !== previousRoute.searchParams.get('settings');
       if (leavingRoute && (templateDirty.current || formLeaveGuard.current) && !approved) {
         if (nextIndex !== undefined && nextIndex !== routeIndex.current) {
           // Restore the editor's URL before opening the dialog so cancellation preserves Forward.
@@ -333,6 +339,12 @@ export function HrmDemo({ holidayEffectsEnabled, onHolidayEffectsChange }: {
             <SettingsExclusions
               key={showProgramSettings ? program?.id : 'platform'}
               programId={showProgramSettings ? program?.id : undefined}
+              section={showProgramSettings ? settingsSection : 'exclusions'}
+              onSectionChange={(target) => {
+                if (showProgramSettings && program && target !== settingsSection) {
+                  navigateTo(programSettingsHref(program.id, target));
+                }
+              }}
               onGuardChange={onFormGuardChange}
             />
           )}

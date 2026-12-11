@@ -5,10 +5,9 @@ import {
   TextVariant,
   TextWeight,
 } from '@games-alabuga/ui-kit-dev-redesign';
-import { Ban, CirclePlus } from 'lucide-react';
+import { Ban, CirclePlus, KeyRound } from 'lucide-react';
 import type { ReactNode } from 'react';
-
-export type SettingsSection = 'exclusions' | 'candidate';
+import type { SettingsSection } from './hrmNavigation';
 
 export function SettingsLayout({
   section,
@@ -27,7 +26,7 @@ export function SettingsLayout({
         className="settings-inside-sidebar"
         title={(
           <Text variant={TextVariant.H3} weight={TextWeight.Semibold}>
-            {showCandidateNav ? 'Конструктор' : 'Настройка параметров'}
+            {showCandidateNav && section !== 'duplicate-keys' ? 'Конструктор' : 'Настройка параметров'}
           </Text>
         )}
         slotContent={(
@@ -50,6 +49,17 @@ export function SettingsLayout({
                 selected={section === 'candidate'}
                 visualSelected={section === 'candidate'}
                 onClick={() => onSectionChange('candidate')}
+              />
+            )}
+            {showCandidateNav && (
+              <ListItem
+                size="xs"
+                iconLeft={KeyRound}
+                title="Ключи нахождения дубликатов"
+                wrapText={false}
+                selected={section === 'duplicate-keys'}
+                visualSelected={section === 'duplicate-keys'}
+                onClick={() => onSectionChange('duplicate-keys')}
               />
             )}
           </div>

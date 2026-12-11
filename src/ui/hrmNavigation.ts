@@ -8,6 +8,7 @@ const programSections = ['leads', 'fields', 'cards', 'surveys', 'project-link', 
 
 export type ProgramSection = (typeof programSections)[number];
 export type AppSection = 'programs' | 'settings';
+export type SettingsSection = 'exclusions' | 'candidate' | 'duplicate-keys';
 
 export function isProgramSection(section: string | undefined): section is ProgramSection {
   return programSections.some((value) => value === section);
@@ -19,6 +20,18 @@ export function programsHref() {
 
 export function settingsHref() {
   return `${settingsPath}${window.location.search}`;
+}
+
+export function readProgramSettingsSection(): SettingsSection {
+  const section = new URLSearchParams(window.location.search).get('settings');
+  return section === 'exclusions' || section === 'duplicate-keys' ? section : 'candidate';
+}
+
+export function programSettingsHref(programId: string, section: SettingsSection) {
+  const url = new URL(programHref(programId, 'settings'), window.location.origin);
+  if (section === 'candidate') url.searchParams.delete('settings');
+  else url.searchParams.set('settings', section);
+  return url.pathname + url.search;
 }
 
 export function programHref(id: string, section: ProgramSection = 'leads') {

@@ -19,7 +19,7 @@ import {
   type ColumnDef,
 } from '@games-alabuga/ui-kit-dev-redesign';
 import { ChevronDown, ChevronUp, EllipsisVertical, FunnelX, Pencil, Plus, Search, Trash2, Upload } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type {
   ProgramExclusionCatalogItem,
   SettingsExclusionProgram,
@@ -31,8 +31,10 @@ import { AddProgramExclusionsModal } from './AddProgramExclusionsModal';
 import { DeleteExclusionReasonModal, type DeleteExclusionTarget } from './DeleteExclusionReasonModal';
 import { ExclusionReasonModal, type ExclusionReasonDraft } from './ExclusionReasonModal';
 import { SettingsCandidateCreate, type CandidateFormLeaveGuard } from './SettingsCandidateCreate';
-import { SettingsLayout, type SettingsSection } from './SettingsLayout';
+import { SettingsDuplicateKeys } from './SettingsDuplicateKeys';
+import { SettingsLayout } from './SettingsLayout';
 import { downloadExcel } from './downloadExcel';
+import type { SettingsSection } from './hrmNavigation';
 
 const column = createDataTableColumnHelper<SettingsExclusionReason>();
 const PROGRAM_VISIBLE = 2;
@@ -264,18 +266,16 @@ function SettingsReasonRowMenu({
   );
 }
 
-export function SettingsExclusions({ programId, onGuardChange }: {
-  programId?: string; onGuardChange: (guard: CandidateFormLeaveGuard | null) => void;
+export function SettingsExclusions({ programId, section, onSectionChange, onGuardChange }: {
+  programId?: string;
+  section: SettingsSection;
+  onSectionChange: (section: SettingsSection) => void;
+  onGuardChange: (guard: CandidateFormLeaveGuard | null) => void;
 }) {
   const isProgram = programId !== undefined;
   const columns = isProgram ? programColumns : platformColumns;
   const filterDefaults = isProgram ? programFilterDefaults : platformFilterDefaults;
   const { showAlert } = useUiController();
-  const [section, setSection] = useState<SettingsSection>(() => (
-    isProgram && new URLSearchParams(window.location.search).get('settings') !== 'exclusions'
-      ? 'candidate'
-      : 'exclusions'
-  ));
   const [catalog, setCatalog] = useState(readExclusionCatalog);
   const reasons = useMemo(() => exclusionSettingsRows(catalog, programId), [catalog, programId]);
   useEffect(() => {
@@ -285,11 +285,6 @@ export function SettingsExclusions({ programId, onGuardChange }: {
     window.addEventListener('storage', refresh);
     return () => window.removeEventListener('storage', refresh);
   }, []);
-  const leaveGuard = useRef<CandidateFormLeaveGuard | null>(null);
-  const registerGuard = useCallback((guard: CandidateFormLeaveGuard | null) => {
-    leaveGuard.current = guard;
-    onGuardChange(guard);
-  }, [onGuardChange]);
   const [selection, setSelection] = useState<Record<string, boolean>>({});
   const [modalOpen, setModalOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
@@ -456,14 +451,12 @@ export function SettingsExclusions({ programId, onGuardChange }: {
     <SettingsLayout
       section={isProgram ? section : 'exclusions'}
       showCandidateNav={isProgram}
-      onSectionChange={(target) => {
-        if (target === section) return;
-        if (leaveGuard.current) leaveGuard.current(() => setSection(target));
-        else setSection(target);
-      }}
+      onSectionChange={onSectionChange}
     >
       {showCandidate && programId ? (
-        <SettingsCandidateCreate programId={programId} onGuardChange={registerGuard} />
+        <SettingsCandidateCreate programId={programId} onGuardChange={onGuardChange} />
+      ) : programId && section === 'duplicate-keys' ? (
+        <SettingsDuplicateKeys programId={programId} />
       ) : (
         <>
           <Table
