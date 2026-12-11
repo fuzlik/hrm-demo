@@ -1,0 +1,260 @@
+.surveys-table {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  font-family: "HRM Roboto Flex", system-ui, sans-serif;
+}
+
+.surveys-toolbar > div:first-child {
+  padding: 15px 15px 16px;
+}
+
+.survey-toolbar-controls {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+}
+
+.survey-search {
+  flex: 0 1 400px;
+  min-width: 100px;
+}
+
+.survey-search > div {
+  --size-input-xs-height: 40px;
+}
+
+.survey-search input::placeholder {
+  color: var(--text-basic-hint);
+}
+
+.survey-count {
+  flex: 1;
+  white-space: nowrap;
+  color: var(--text-basic-complementary);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.survey-count strong {
+  color: var(--text-basic-primary);
+  font-weight: 600;
+}
+
+.survey-toolbar-controls > button,
+.survey-empty button {
+  width: 116px;
+  padding-inline: 16px;
+}
+
+.surveys-grid {
+  --survey-selection-width: 0px;
+  --survey-actions-width: 104px;
+}
+
+.surveys-grid:has([aria-label="Выбрать все строки"]) {
+  --survey-selection-width: 52px;
+}
+
+.surveys-grid col,
+.surveys-grid thead th {
+  width: auto !important;
+  min-width: 0 !important;
+}
+
+.surveys-grid:has([aria-label="Выбрать все строки"]) col:first-child {
+  width: var(--survey-selection-width) !important;
+  min-width: var(--survey-selection-width) !important;
+  max-width: var(--survey-selection-width) !important;
+}
+
+.surveys-grid :is(col, th):last-child {
+  width: var(--survey-actions-width) !important;
+  min-width: var(--survey-actions-width) !important;
+}
+
+@layer utilities {
+  .surveys-grid thead th {
+    height: 68px !important;
+  }
+
+  .surveys-grid :is(th, td):has([type="checkbox"]) {
+    width: var(--survey-selection-width) !important;
+    min-width: var(--survey-selection-width) !important;
+    max-width: var(--survey-selection-width) !important;
+  }
+
+  .surveys-grid tbody td:not(:has([data-table-state-overlay])) {
+    height: 52px !important;
+    min-height: 52px !important;
+  }
+}
+
+.surveys-grid :is(th, td):has([type="checkbox"]) > div {
+  width: 100%;
+  height: auto;
+  vertical-align: middle;
+}
+
+.surveys-grid th:has([type="checkbox"]) > div > div {
+  width: 100%;
+  height: auto;
+}
+
+.surveys-grid input[type="checkbox"]:not(:hover, :focus-visible) {
+  border-color: transparent;
+}
+
+.surveys-grid thead th {
+  white-space: normal;
+}
+
+.surveys-grid td:last-child:has(.survey-row-actions) {
+  padding: 0;
+}
+
+.survey-row-actions {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+}
+
+.survey-row-actions button:not(:hover, :focus-visible) {
+  color: var(--text-basic-secondary);
+}
+
+.survey-name {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.survey-empty {
+  gap: 16px;
+}
+
+.survey-empty > div:first-child {
+  gap: 4px;
+}
+
+.survey-empty h2 {
+  font-size: 18px;
+  line-height: 24px;
+}
+
+.survey-empty p {
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 400;
+}
+
+.surveys-table .survey-bulk-bar {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 16px;
+  z-index: 31;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 9px 15px;
+  gap: 16px;
+  border-radius: var(--br-component-md, 16px);
+}
+
+.survey-bulk-bar > div {
+  gap: 16px;
+}
+
+.survey-bulk-bar > div > span {
+  min-width: 97px;
+  white-space: nowrap;
+}
+
+.survey-bulk-controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.survey-bulk-select {
+  --size-input-sm-height: 40px;
+  flex: 0 0 185px;
+  width: 185px;
+}
+
+.survey-bulk-select > button {
+  font-size: 14px;
+  line-height: 18px;
+}
+
+.survey-bulk-controls > button {
+  min-width: 112px;
+}
+
+.survey-bulk-bar > button {
+  width: 32px;
+  height: 32px;
+  border-radius: 12px;
+  background-color: var(--background-basic-generic-medium);
+  color: var(--text-basic-primary);
+}
+
+.survey-bulk-bar > button .close-circle {
+  fill: transparent;
+}
+
+.survey-bulk-bar > button .close-cross {
+  fill: currentColor;
+}
+
+.survey-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  width: 100%;
+}
+
+.survey-editor-form {
+  display: grid;
+  gap: 16px;
+}
+
+.survey-settings-builder {
+  margin-top: 16px;
+}
+
+.survey-details {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px 20px;
+  margin: 0;
+}
+
+.survey-details dt {
+  color: var(--text-basic-complementary);
+}
+
+.survey-details dd {
+  margin: 0;
+  text-align: end;
+}
+
+@media (max-width: 810px) {
+  .survey-toolbar-controls {
+    flex-wrap: wrap;
+  }
+
+  .survey-search {
+    flex: 1 1 50%;
+  }
+
+  .surveys-table .survey-bulk-bar,
+  .survey-bulk-bar > div,
+  .survey-bulk-controls {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}

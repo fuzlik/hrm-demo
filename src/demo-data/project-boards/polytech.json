@@ -1,0 +1,344 @@
+{
+  "nodes": [
+    {
+      "id": "hrm-diagram:platform-access",
+      "title": "Доступ",
+      "x": 0,
+      "y": 0,
+      "kind": "note",
+      "text": "Роли и права доступа к программам"
+    },
+    {
+      "id": "hrm-diagram:platform-settings",
+      "title": "Настройки HRM",
+      "x": 0,
+      "y": 164,
+      "kind": "section",
+      "section": "platform-settings",
+      "caption": "Общие параметры"
+    },
+    {
+      "id": "hrm-diagram:platform-exclusions",
+      "title": "Настройка причин исключений",
+      "x": 0,
+      "y": 492,
+      "kind": "section",
+      "section": "platform-exclusions",
+      "caption": "Общий справочник"
+    },
+    {
+      "id": "hrm-diagram:platform-fields",
+      "title": "Настройка полей",
+      "x": 0,
+      "y": 328,
+      "kind": "note",
+      "text": "Состав полей уточняется"
+    },
+    {
+      "id": "hrm-diagram:programs",
+      "title": "Программы",
+      "x": 292,
+      "y": 0,
+      "kind": "section",
+      "section": "programs",
+      "caption": "Список программ"
+    },
+    {
+      "id": "hrm-diagram:fields",
+      "title": "Библиотека полей",
+      "x": 292,
+      "y": 328,
+      "kind": "section",
+      "section": "fields",
+      "caption": "Поля программы"
+    },
+    {
+      "id": "hrm-diagram:surveys",
+      "title": "Анкеты",
+      "x": 584,
+      "y": 164,
+      "kind": "note",
+      "text": "Вопросы и ответы кандидатов"
+    },
+    {
+      "id": "hrm-diagram:transfer",
+      "title": "Перенос между программами",
+      "x": 1168,
+      "y": 0,
+      "kind": "note",
+      "text": "Какие данные переходят с кандидатом?"
+    },
+    {
+      "id": "hrm-diagram:template",
+      "title": "Шаблон карточки кандидата",
+      "x": 584,
+      "y": 328,
+      "kind": "section",
+      "section": "cards",
+      "caption": "Конструктор шаблона"
+    },
+    {
+      "id": "hrm-diagram:candidate",
+      "title": "Карточка кандидата",
+      "x": 876,
+      "y": 328,
+      "kind": "note",
+      "text": "Кандидат заполняет, HR проверяет"
+    },
+    {
+      "id": "hrm-diagram:funnel",
+      "title": "Воронка 1С: ТУ",
+      "x": 1168,
+      "y": 164,
+      "kind": "note",
+      "text": "Этапы отбора и статусы"
+    },
+    {
+      "id": "hrm-diagram:exclusions",
+      "title": "Причины исключений",
+      "x": 292,
+      "y": 492,
+      "kind": "section",
+      "section": "exclusions",
+      "caption": "Справочник программы"
+    },
+    {
+      "id": "hrm-diagram:lead-form",
+      "title": "Поля для создания кандидата",
+      "x": 584,
+      "y": 492,
+      "kind": "section",
+      "section": "candidate-create",
+      "caption": "Настройка формы"
+    },
+    {
+      "id": "hrm-diagram:leads",
+      "title": "Лиды",
+      "x": 876,
+      "y": 492,
+      "kind": "section",
+      "section": "leads",
+      "caption": "Списки кандидатов"
+    },
+    {
+      "id": "hrm-diagram:hrp-simulations",
+      "title": "HRP для симуляций",
+      "x": 584,
+      "y": 0,
+      "kind": "note",
+      "text": "Каталог и прогресс симуляций"
+    }
+  ],
+  "connections": [
+    {
+      "id": "hrm-diagram:funnel/hrm-diagram:fields",
+      "from": "hrm-diagram:funnel",
+      "to": "hrm-diagram:fields",
+      "label": "Синхронизация полей",
+      "directed": true,
+      "requiresAgreement": true
+    },
+    {
+      "id": "hrm-diagram:funnel/hrm-diagram:leads",
+      "from": "hrm-diagram:funnel",
+      "to": "hrm-diagram:leads",
+      "label": "Обмен исключениями",
+      "directed": false,
+      "requiresAgreement": true
+    },
+    {
+      "id": "hrm-diagram:surveys/hrm-diagram:candidate",
+      "from": "hrm-diagram:surveys",
+      "to": "hrm-diagram:candidate",
+      "label": "Ответы заполненных анкет",
+      "directed": true,
+      "approved": true
+    },
+    {
+      "id": "hrm-diagram:candidate/hrm-diagram:hrp-simulations",
+      "from": "hrm-diagram:candidate",
+      "to": "hrm-diagram:hrp-simulations",
+      "label": "Назначение симуляций",
+      "directed": false,
+      "requiresAgreement": true
+    },
+    {
+      "id": "hrm-diagram:hrp-simulations/hrm-diagram:candidate",
+      "from": "hrm-diagram:hrp-simulations",
+      "to": "hrm-diagram:candidate",
+      "label": "Прогресс симуляций",
+      "directed": true
+    },
+    {
+      "id": "hrm-diagram:hrp-simulations/hrm-diagram:template",
+      "from": "hrm-diagram:hrp-simulations",
+      "to": "hrm-diagram:template",
+      "label": "Каталог симуляций",
+      "directed": true
+    },
+    {
+      "id": "hrm-diagram:leads/hrm-diagram:candidate",
+      "from": "hrm-diagram:leads",
+      "to": "hrm-diagram:candidate",
+      "label": "Открыть",
+      "directed": true
+    },
+    {
+      "id": "hrm-diagram:template/hrm-diagram:lead-form",
+      "from": "hrm-diagram:template",
+      "to": "hrm-diagram:lead-form",
+      "label": "Из шаблона",
+      "directed": true
+    },
+    {
+      "id": "hrm-diagram:fields/hrm-diagram:lead-form",
+      "from": "hrm-diagram:fields",
+      "to": "hrm-diagram:lead-form",
+      "label": "Типы и названия",
+      "directed": true
+    },
+    {
+      "id": "hrm-diagram:platform-fields/hrm-diagram:fields",
+      "from": "hrm-diagram:platform-fields",
+      "to": "hrm-diagram:fields",
+      "label": "Общие настройки полей",
+      "directed": true
+    },
+    {
+      "id": "hrm-diagram:platform-exclusions/hrm-diagram:exclusions",
+      "from": "hrm-diagram:platform-exclusions",
+      "to": "hrm-diagram:exclusions",
+      "label": "Выбор из общего справочника",
+      "directed": true
+    },
+    {
+      "id": "hrm-diagram:platform-settings/hrm-diagram:platform-exclusions",
+      "from": "hrm-diagram:platform-settings",
+      "to": "hrm-diagram:platform-exclusions",
+      "label": "",
+      "directed": true
+    },
+    {
+      "id": "hrm-diagram:platform-settings/hrm-diagram:platform-fields",
+      "from": "hrm-diagram:platform-settings",
+      "to": "hrm-diagram:platform-fields",
+      "label": "",
+      "directed": true
+    },
+    {
+      "id": "hrm-diagram:platform-access/hrm-diagram:programs",
+      "from": "hrm-diagram:platform-access",
+      "to": "hrm-diagram:programs",
+      "label": "Права на программы",
+      "directed": true
+    },
+    {
+      "id": "hrm-diagram:programs/hrm-diagram:fields",
+      "from": "hrm-diagram:programs",
+      "to": "hrm-diagram:fields",
+      "label": "",
+      "directed": true
+    },
+    {
+      "id": "hrm-diagram:fields/hrm-diagram:surveys",
+      "from": "hrm-diagram:fields",
+      "to": "hrm-diagram:surveys",
+      "label": "Поля анкеты",
+      "directed": true
+    },
+    {
+      "id": "hrm-diagram:fields/hrm-diagram:template",
+      "from": "hrm-diagram:fields",
+      "to": "hrm-diagram:template",
+      "label": "Поля карточки",
+      "directed": true
+    },
+    {
+      "id": "hrm-diagram:surveys/hrm-diagram:template",
+      "from": "hrm-diagram:surveys",
+      "to": "hrm-diagram:template",
+      "label": "Сопоставление полей",
+      "directed": true
+    },
+    {
+      "id": "hrm-diagram:template/hrm-diagram:candidate",
+      "from": "hrm-diagram:template",
+      "to": "hrm-diagram:candidate",
+      "label": "",
+      "directed": true
+    },
+    {
+      "id": "hrm-diagram:template/hrm-diagram:leads",
+      "from": "hrm-diagram:template",
+      "to": "hrm-diagram:leads",
+      "label": "Колонки списка",
+      "directed": true
+    },
+    {
+      "id": "hrm-diagram:candidate/hrm-diagram:leads",
+      "from": "hrm-diagram:candidate",
+      "to": "hrm-diagram:leads",
+      "label": "Данные",
+      "directed": true
+    },
+    {
+      "id": "hrm-diagram:exclusions/hrm-diagram:leads",
+      "from": "hrm-diagram:exclusions",
+      "to": "hrm-diagram:leads",
+      "label": "Причина исключения",
+      "directed": true
+    },
+    {
+      "id": "hrm-diagram:lead-form/hrm-diagram:leads",
+      "from": "hrm-diagram:lead-form",
+      "to": "hrm-diagram:leads",
+      "label": "Создание",
+      "directed": true
+    },
+    {
+      "id": "hrm-diagram:candidate/hrm-diagram:funnel",
+      "from": "hrm-diagram:candidate",
+      "to": "hrm-diagram:funnel",
+      "label": "Обмен статусами",
+      "directed": false,
+      "requiresAgreement": true
+    },
+    {
+      "id": "hrm-diagram:candidate/hrm-diagram:transfer",
+      "from": "hrm-diagram:candidate",
+      "to": "hrm-diagram:transfer",
+      "label": "Состав данных при переносе",
+      "directed": true,
+      "requiresAgreement": true
+    },
+    {
+      "id": "hrm-diagram:transfer/hrm-diagram:programs",
+      "from": "hrm-diagram:transfer",
+      "to": "hrm-diagram:programs",
+      "label": "Целевая программа",
+      "directed": true,
+      "requiresAgreement": true
+    }
+  ],
+  "diagramVersion": 15,
+  "diagramOrigin": {
+    "x": 0,
+    "y": 0
+  },
+  "appliedEditIds": [
+    "c6fd58b1-65b3-4ffa-8247-4a604aef3294",
+    "6eff2349-4364-470c-ac92-dd095c111d07",
+    "5aaf89be-830b-4f0e-87cb-b4428d188c51",
+    "2ac70620-ef14-429f-8a7b-b4e51be49202",
+    "c976cd2f-3126-42e3-83cf-4fc9b20395d6",
+    "00013aef-28dc-4ada-9252-190a8b559a3f",
+    "084843c7-4a6c-46ee-8a14-00e959471ba6",
+    "6baf1b5b-a739-46c7-9cd2-c3a52c8d8d0b",
+    "65da696b-2b70-46c7-9be2-0623a293419b",
+    "0248f988-8ccd-4ef5-becc-d70b671c5ecd",
+    "a47a99ac-581c-420b-9555-1376bc432d7c",
+    "0e5d65e0-5aed-4a03-9c74-150ee6e99598",
+    "c1a5df55-c040-4799-8c3e-e641c31d3233",
+    "0c1d6d46-19ec-4768-b163-92c3316825de"
+  ]
+}

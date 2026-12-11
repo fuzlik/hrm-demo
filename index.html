@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru" class="Value spacings typography TypoComponent br-md br_size themes_light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>HRM</title>
+    <script>
+      try {
+        const key = 'ui-kit-color-theme';
+        const theme = localStorage.getItem(key);
+        if (theme === 'dark') {
+          document.documentElement.classList.replace('themes_light', 'themes_dark');
+        } else if (theme !== 'light') {
+          localStorage.setItem(key, 'light');
+        }
+      } catch {
+        // The kit falls back to the system preference when storage is unavailable.
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,159 @@
+:root {
+  color-scheme: dark;
+  --page: #131316;
+  --panel: #1c1c21;
+  --summary: #222032;
+  --outline: #34333d;
+  --summary-outline: #41395d;
+  --text: #f5f3f9;
+  --secondary: #b6b2c2;
+  --amount: #e4d9ff;
+  --error: #ffb9c9;
+}
+
+:root.themes_light {
+  color-scheme: light;
+  --page: #f5f4f8;
+  --panel: #fff;
+  --summary: #f0eafa;
+  --outline: #dfdce6;
+  --summary-outline: #dacfee;
+  --text: #211d2b;
+  --secondary: #60596e;
+  --amount: #4b297b;
+  --error: #9c193d;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--page);
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+}
+
+.screen-status {
+  margin: 0;
+  padding: 24px;
+  color: var(--secondary);
+}
+
+.screen-status p {
+  margin: 0 0 12px;
+}
+
+.workspace {
+  padding-block: 24px;
+}
+
+.page-header {
+  margin-bottom: 32px;
+}
+
+.page-header h1 {
+  margin: 0;
+  font-size: clamp(30px, 5vw, 52px);
+  line-height: 1.04;
+  font-weight: 720;
+  letter-spacing: -0.045em;
+}
+
+.page-header p,
+.result p {
+  margin: 12px 0 0;
+  color: var(--secondary);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.estimate-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.panel {
+  min-width: 0;
+  padding: clamp(20px, 4vw, 32px);
+  border: 1px solid var(--outline);
+  border-radius: 20px;
+  background: var(--panel);
+}
+
+.panel h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin-block: 24px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  border-color: var(--summary-outline);
+  background: var(--summary);
+}
+
+.result {
+  flex: 1;
+}
+
+.total {
+  display: block;
+  color: var(--amount);
+  font-size: clamp(32px, 5.2vw, 64px);
+  line-height: 1.12;
+  font-weight: 720;
+  letter-spacing: -0.06em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.message {
+  margin: 16px 0 0;
+  color: var(--error);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.breakdown {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 0;
+  font-size: 14px;
+}
+
+.breakdown div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.breakdown dd {
+  margin: 0;
+  white-space: nowrap;
+}
+
+@media (max-width: 700px) {
+  .estimate-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+

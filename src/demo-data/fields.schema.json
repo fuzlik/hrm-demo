@@ -1,0 +1,234 @@
+{
+  "attributes": {
+    "id": "string, обязательный. Уникальный код поля, ключ, под которым хранится значение. Для всех типов. Пример: \"lastName\"",
+    "type": "enum, обязательный. Тип поля: text | digits | number | phone | email | date | datetime | select | radio | multiselect | checkbox | file | address | list",
+    "label": "string, обязательный. Название поля, которое видит пользователь. Для всех типов. Пример: \"Фамилия\"",
+    "placeholder": "string. Подсказка внутри пустого поля. Если не указан — берётся из defaults для типа. Для text, digits, number, phone, email, date, select, address, file. Пример: \"Введите год\"",
+    "helperText": "string. Постоянный пояснительный текст под полем (не ошибка). Для всех типов. Пример: \"Необходимо указать фамилию на английском языке, как в паспорте\"",
+    "required": "boolean, по умолчанию true. Обязательно ли поле (для file и list — значит минимум 1 файл / 1 запись). Для всех типов",
+    "defaultValue": "any. Значение по умолчанию, тип зависит от поля. Для radio, select (у checkbox всегда false). Пример: «Есть ли вид на жительство?» -> false",
+
+    "mask": "string. Маска ввода: X — цифра, остальные символы фиксированные (отображаются, но в значение не попадают). Неполно заполненная маска = ошибка, поэтому маска фиксирует и длину. Вводить символы вне маски нельзя. Для text, digits, number. Пример: СНИЛС \"XXX-XXX-XXX XX\" (11 цифр), год \"XXXX\"",
+    "minLength": "number. Минимум символов (для полей переменной длины, где маска не подходит). Для text, digits. Пример: Telegram — 5",
+    "maxLength": "number. Максимум символов; больше ввести нельзя. Для text, digits. Пример: Фамилия — 50",
+    "pattern": "string (regexp). Допустимый формат значения. Для text. Пример: Telegram — \"^[A-Za-z][A-Za-z0-9_]*$\"",
+    "checksum": "\"inn\" | \"snils\". Проверка контрольных цифр. Для digits. Пример: СНИЛС — \"snils\"",
+    "min": "number | \"currentYear\" | дата. Минимальное значение: для number — число или \"currentYear\"; для date — самая ранняя допустимая дата: \"today\" | \"YYYY-MM-DD\"",
+    "max": "number | \"currentYear\" | дата. Максимальное значение, формат как у min. Для number, date. Пример: Дата выдачи — \"today\" (не в будущем)",
+
+    "options": "Option[]. Всегда массив вариантов, без внешних справочников: Option = { value: any, label: string }. value — что сохраняется, label — что видит пользователь. Значение, не входящее в options, считается ошибкой автоматически. Для select, radio, multiselect",
+
+    "accept": "string[]. Допустимые расширения файлов; другие отклоняются. По умолчанию — defaults.file.accept. Для file. Пример: Изображение лица — [\"jpeg\", \"jpg\", \"png\", \"webp\"]",
+    "maxSizeMB": "number. Максимальный размер одного файла в мегабайтах; больший отклоняется. По умолчанию — defaults.file.maxSizeMB. Для file",
+    "maxFiles": "number. Максимальное число файлов, по умолчанию 1 (2 — «2 файла» для разворотов паспорта). Для file",
+    "sampleUrl": "string. Ссылка на картинку-образец; если указана, рядом с полем показывается кнопка «Образец», открывающая модальное окно. Для file",
+    "templateUrl": "string. Ссылка на шаблон документа; если указана, рядом с полем показывается кнопка «Шаблон» для скачивания. Для file",
+
+    "itemFields": "Field[]. Поля одной записи повторяемого блока (каждое описывается по тем же правилам, что и обычное поле); пользователь может добавлять записи кнопкой «Добавить». Для list",
+    "maxItems": "number. Максимальное число записей; если не указан — без ограничения. Для list"
+  },
+
+  "defaults": {
+    "_description": "Значения, которые подставляются, если атрибут не указан в поле",
+    "required": true,
+    "text": { "placeholder": "Введите текст" },
+    "digits": { "placeholder": "Введите номер" },
+    "select": { "placeholder": "Выберите значение" },
+    "file": {
+      "placeholder": "Выберите файл или перетащите его сюда",
+      "accept": ["jpeg", "jpg", "png", "pdf", "webp"],
+      "maxSizeMB": 5,
+      "maxFiles": 1
+    }
+  },
+
+  "implicitRules": {
+    "_description": "Проверки, которые выполняются самим типом и в схеме не описываются",
+    "text": "пробелы в начале игнорируются",
+    "digits": "только цифры, значение хранится как строка (ведущие нули сохраняются)",
+    "number": "только целое число",
+    "phone": "цифры + выбор страны, валидность номера для страны",
+    "email": "формат e-mail и допустимые символы",
+    "date": "формат ДД.ММ.ГГГГ, существующая дата",
+    "select, radio": "значение обязано быть из options",
+    "address": "значение выбирается из подсказок ФИАС, свободный ввод недопустим",
+    "file": "расширение из accept, размер не больше maxSizeMB, число файлов не больше maxFiles",
+    "checkbox": "boolean, по умолчанию false"
+  },
+
+  "examples": [
+    {
+      "text": {
+        "id": "telegram",
+        "type": "text",
+        "label": "Telegram",
+        "placeholder": "@username",
+        "mask": "@",
+        "minLength": 5,
+        "maxLength": 32,
+        "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+      },
+
+      "digits": {
+        "id": "snilsNumber",
+        "type": "digits",
+        "label": "Номер СНИЛС",
+        "mask": "XXX-XXX-XXX XX",
+        "checksum": "snils"
+      },
+
+      "number": {
+        "id": "graduationYear",
+        "type": "number",
+        "label": "Год окончания обучения в учебном заведении",
+        "placeholder": "Введите год",
+        "mask": "XXXX",
+        "min": 1950,
+        "max": "currentYear"
+      },
+
+      "salary": {
+        "id": "salary",
+        "type": "number",
+        "label": "Зарплата",
+        "min": 0
+      },
+
+      "phone": {
+        "id": "phone",
+        "type": "phone",
+        "label": "Номер телефона",
+        "helperText": "Можно сменить страну, нажав на +7"
+      },
+
+      "email": {
+        "id": "email",
+        "type": "email",
+        "label": "E-mail",
+        "placeholder": "mail@example.com"
+      },
+
+      "date_birth": {
+        "id": "birthDate",
+        "type": "date",
+        "label": "Дата рождения",
+        "placeholder": "ДД.ММ.ГГГГ"
+      },
+
+      "interview_datetime": {
+        "id": "interviewAt",
+        "type": "datetime",
+        "label": "Дата и время собеседования"
+      },
+
+      "select": {
+        "id": "physicalTrainingGroup",
+        "type": "select",
+        "label": "Группа физ. подготовки",
+        "options": [
+          { "value": "main", "label": "Основная" },
+          { "value": "preparatory", "label": "Подготовительная" },
+          { "value": "special", "label": "Специальная" }
+        ]
+      },
+
+      "skills": {
+        "id": "skills",
+        "type": "multiselect",
+        "label": "Навыки",
+        "options": [
+          { "value": "excel", "label": "Excel" },
+          { "value": "sql", "label": "SQL" },
+          { "value": "python", "label": "Python" }
+        ]
+      },
+
+      "radio": {
+        "id": "hasResidencePermit",
+        "type": "radio",
+        "label": "Есть ли вид на жительство в России?",
+        "helperText": "Документ, подтверждающий право на долгосрочное проживание на территории РФ",
+        "defaultValue": false,
+        "options": [
+          { "value": true, "label": "Да" },
+          { "value": false, "label": "Нет" }
+        ]
+      },
+
+      "radio_text_values": {
+        "id": "gender",
+        "type": "radio",
+        "label": "Пол",
+        "options": [
+          { "value": "male", "label": "Мужской" },
+          { "value": "female", "label": "Женский" }
+        ]
+      },
+
+      "checkbox": {
+        "id": "isForeigner",
+        "type": "checkbox",
+        "label": "Иностранец"
+      },
+
+      "file": {
+        "id": "personalDataConsent",
+        "type": "file",
+        "label": "Согласие на обработку персональных данных",
+        "sampleUrl": "/samples/personal-data-consent.png",
+        "templateUrl": "/templates/personal-data-consent.docx"
+      },
+
+      "file_multiple": {
+        "id": "passportRegistrationScan",
+        "type": "file",
+        "label": "Скан паспорта (разворот с пропиской): все листы со штампами на 4 - 7 страницах",
+        "maxFiles": 2,
+        "sampleUrl": "/samples/passport-registration.png"
+      },
+
+      "file_overrides": {
+        "id": "facePhoto",
+        "type": "file",
+        "label": "Изображение лица",
+        "placeholder": "Выбери чёткое фото анфас (как на паспорт), где хорошо видно твоё лицо и плечи. Фото должно быть светлым, без бликов, а размер — не больше 5 Мб",
+        "accept": ["jpeg", "jpg", "png", "webp"],
+        "sampleUrl": "/samples/face-photo.png"
+      },
+
+      "address": {
+        "id": "registrationAddress",
+        "type": "address",
+        "label": "Адрес постоянной регистрации из паспорта",
+        "placeholder": "Введите Город, Улицу, дом"
+      },
+
+      "list": {
+        "id": "education",
+        "type": "list",
+        "label": "Образование",
+        "itemFields": [
+          {
+            "id": "institutionName",
+            "type": "text",
+            "label": "Наименование учебного заведения",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          {
+            "id": "graduationYear",
+            "type": "number",
+            "label": "Год окончания обучения в учебном заведении",
+            "placeholder": "Введите год",
+            "mask": "XXXX"
+          },
+          {
+            "id": "diplomaScan",
+            "type": "file",
+            "label": "Диплом СПО/ВО (скан документа)"
+          }
+        ]
+      }
+    }
+  ]
+}
