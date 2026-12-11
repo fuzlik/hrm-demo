@@ -3,11 +3,12 @@ import { leadsDemoProgramId } from '../demo-data/programs';
 const basePath = import.meta.env.BASE_URL;
 const programsPath = `${basePath}programs/`;
 const settingsPath = `${basePath}settings`;
+const fieldsPath = `${basePath}fields`;
 const leadsDemoPath = `${basePath}demo/leads`;
 const programSections = ['leads', 'fields', 'cards', 'surveys', 'project-link', 'settings'] as const;
 
 export type ProgramSection = (typeof programSections)[number];
-export type AppSection = 'programs' | 'settings';
+export type AppSection = 'programs' | 'settings' | 'fields';
 export type SettingsSection = 'exclusions' | 'candidate' | 'duplicate-keys';
 
 export function isProgramSection(section: string | undefined): section is ProgramSection {
@@ -20,6 +21,10 @@ export function programsHref() {
 
 export function settingsHref() {
   return `${settingsPath}${window.location.search}`;
+}
+
+export function fieldsHref() {
+  return `${fieldsPath}${window.location.search}`;
 }
 
 export function readProgramSettingsSection(): SettingsSection {
@@ -87,6 +92,7 @@ export function readCandidateCardId() {
 export function readAppSection(): AppSection {
   const { pathname } = window.location;
   if (pathname === settingsPath || pathname.startsWith(`${settingsPath}/`)) return 'settings';
+  if (pathname === fieldsPath || pathname === `${fieldsPath}/`) return 'fields';
   return 'programs';
 }
 

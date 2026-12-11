@@ -3212,6 +3212,8 @@ div:has(> .program-owner-filter) {
 
 .fields-table {
   --fields-row-height: 52px;
+  --fields-heading-height: var(--fields-row-height);
+  --fields-expand-width: 52px;
   container-type: inline-size;
   font-family: "HRM Roboto Flex", system-ui, sans-serif;
 }
@@ -3223,16 +3225,25 @@ div:has(> .program-owner-filter) {
   letter-spacing: 0.2px;
 }
 
+.fields-grid > thead > tr > th {
+  height: var(--fields-heading-height);
+  min-height: var(--fields-heading-height);
+}
+
 @layer utilities {
   .fields-grid > colgroup > col:first-child,
   .fields-grid > thead > tr > th:first-child,
   .fields-grid > tbody > tr:has(.fields-cell) > td:first-child {
-    width: var(--fields-row-height) !important;
-    min-width: var(--fields-row-height) !important;
-    max-width: var(--fields-row-height) !important;
+    width: var(--fields-expand-width) !important;
+    min-width: var(--fields-expand-width) !important;
+    max-width: var(--fields-expand-width) !important;
   }
 
-  .fields-grid > thead > tr > th:first-child,
+  .fields-grid > thead > tr > th:first-child {
+    height: var(--fields-heading-height) !important;
+    min-height: var(--fields-heading-height) !important;
+  }
+
   .fields-grid > tbody > tr:has(.fields-cell) > td:first-child {
     height: var(--fields-row-height) !important;
     min-height: var(--fields-row-height) !important;
@@ -3241,8 +3252,12 @@ div:has(> .program-owner-filter) {
 
 .fields-grid > thead > tr > th:first-child > div > div,
 .fields-grid > tbody > tr:has(.fields-cell) > td:first-child > div {
-  width: var(--fields-row-height);
+  width: var(--fields-expand-width);
   height: var(--fields-row-height);
+}
+
+.fields-grid > thead > tr > th:first-child > div > div {
+  height: var(--fields-heading-height);
 }
 
 .fields-grid > thead > tr > th:first-child button,

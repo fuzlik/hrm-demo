@@ -26,6 +26,7 @@ import { ProgramsTable } from './ProgramsTable';
 import { ScreenBoundary } from './ScreenBoundary';
 import type { CandidateFormLeaveGuard } from './SettingsCandidateCreate';
 import {
+  fieldsHref,
   isProgramSection,
   programHref,
   programSettingsHref,
@@ -47,6 +48,7 @@ import './hrm.css';
 const CandidateCardPage = lazy(() => import('./CardDisplay').then(({ CandidateCardPage }) => ({ default: CandidateCardPage })));
 const ProgramCards = lazy(() => import('./ProgramCards').then(({ ProgramCards }) => ({ default: ProgramCards })));
 const ProgramFields = lazy(() => import('./ProgramFields').then(({ ProgramFields }) => ({ default: ProgramFields })));
+const PlatformFields = lazy(() => import('./ProgramFields').then(({ PlatformFields }) => ({ default: PlatformFields })));
 const ProgramLeads = lazy(() => import('./ProgramLeads').then(({ ProgramLeads }) => ({ default: ProgramLeads })));
 const ProgramSurveys = lazy(() => import('./ProgramSurveys').then(({ ProgramSurveys }) => ({ default: ProgramSurveys })));
 const SurveyBuilder = lazy(() => import('./SurveyBuilder').then(({ SurveyBuilder }) => ({ default: SurveyBuilder })));
@@ -57,6 +59,7 @@ const navigation: SidebarItem[] = [
   { id: 'programs', label: 'Программы', icon: Layers },
   { id: 'access', label: 'Доступ', icon: KeyRound },
   { id: 'settings', label: 'Настройки', icon: Settings },
+  { id: 'fields', label: 'Библиотека полей', icon: List },
 ];
 
 const projectLinkLabel = 'Связь проекта';
@@ -139,12 +142,13 @@ export function HrmDemo({ holidayEffectsEnabled, onHolidayEffectsChange }: {
   const canConfigureProgram = Boolean(program && !program.archived && hasProgramPermission(user, program.id, 'configure'));
   const showNotice = isMobile && !desktopPreview && !showCandidateCard;
   const showPlatformSettings = !showNotice && appSection === 'settings';
-  const inProgram = Boolean(program && !showNotice && !showPlatformSettings);
+  const showPlatformFields = !showNotice && appSection === 'fields';
+  const inProgram = Boolean(program && !showNotice && appSection === 'programs');
   const showProgramSettings = inProgram && section === 'settings';
   const showSettings = showPlatformSettings || showProgramSettings;
   const showProgramContent = inProgram && !showProgramSettings;
   const showCandidateProfile = Boolean(inProgram && section === 'leads' && profileId);
-  const activeSection = showSettings ? 'settings' : inProgram ? section : 'programs';
+  const activeSection = inProgram ? section : appSection;
   const compactProgramSidebar = inProgram && (section === 'cards' || section === 'project-link');
   const sidebarCollapsed = showSettings || compactProgramSidebar;
 
@@ -321,11 +325,15 @@ export function HrmDemo({ holidayEffectsEnabled, onHolidayEffectsChange }: {
               navigateTo(programHref(program!.id, item));
               return;
             }
+            if (item === 'fields') {
+              navigateTo(fieldsHref());
+              return;
+            }
             showAlert({
               type: 'info',
               message: inProgram
                 ? `В демо доступны разделы «Лиды», «Библиотека полей», «Карточки кандидата», «Анкеты», «Настройки» и «${projectLinkLabel}».`
-                : 'В демо доступны разделы «Программы» и «Настройки».',
+                : 'В демо доступны разделы «Программы», «Настройки» и «Библиотека полей».',
             });
           }}
         />
@@ -333,7 +341,7 @@ export function HrmDemo({ holidayEffectsEnabled, onHolidayEffectsChange }: {
     >
       {showNotice ? <DesktopOnlyNotice /> : (
         <ScreenBoundary key={`${appSection}/${programId}/${section}/${candidateId}`}>
-          {!inProgram && !showSettings && <ProgramsTable key={`${user.id}/${user.programs.join(',')}`} catalog={catalog}
+          {!inProgram && !showSettings && !showPlatformFields && <ProgramsTable key={`${user.id}/${user.programs.join(',')}`} catalog={catalog}
             user={user} users={users} hidden={false} onNavigate={navigate} />}
           {showSettings && (
             <SettingsExclusions
@@ -351,6 +359,7 @@ export function HrmDemo({ holidayEffectsEnabled, onHolidayEffectsChange }: {
           {showProgramContent && section === 'leads' && <ProgramLeads key={`${program!.id}/${user.id}`} program={program!} user={user} users={users}
             profileId={profileId} onNavigate={navigateTo} />}
           {showProgramContent && section === 'fields' && <ProgramFields key={program!.id} program={program!} />}
+          {showPlatformFields && <PlatformFields canEdit={Boolean(user.canAssignBaseFieldParameters)} />}
           {showProgramContent && section === 'surveys' && (
             <ProgramSurveys key={`${program!.id}/${user.id}`} programId={program!.id} canManage={canConfigureProgram}
               surveyId={surveyId} onCloseSurvey={() => navigateTo(programHref(program!.id, 'surveys'))}

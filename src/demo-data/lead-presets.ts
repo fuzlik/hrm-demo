@@ -76,11 +76,15 @@ export type DemoPresetUser = {
   name: string;
   programs: string[];
   managedPrograms: string[];
+  canAssignBaseFieldParameters?: boolean;
   permissions?: Partial<Record<DemoProgramPermission, string[]>>;
 };
 
 export const demoPresetUsers: DemoPresetUser[] = [
-  ...owners.map((name, index) => ({ id: name, name, managedPrograms: index === 0 || index === 2 ? ['polytech'] : [], programs: ['polytech'] })),
+  ...owners.map((name, index) => ({
+    id: name, name, managedPrograms: index === 0 || index === 2 ? ['polytech'] : [], programs: ['polytech'],
+    canAssignBaseFieldParameters: index === 0,
+  })),
   { id: 'Ирина Белова', name: 'Ирина Белова', managedPrograms: ['career'], programs: ['career'] },
   { id: 'Ольга Соколова', name: 'Ольга Соколова', managedPrograms: [], programs: ['polytech', 'career'] },
   ...['Иванова', 'Семёнова', 'Андреева', 'Макарова', 'Николаева', 'Крылова', 'Савельева', 'Егорова',

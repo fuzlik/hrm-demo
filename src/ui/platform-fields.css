@@ -1,0 +1,82 @@
+.fields-table.platform-fields-table {
+  --fields-row-height: 72px;
+  --fields-heading-height: 68px;
+}
+
+.platform-field-programs {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1, 4px);
+  min-width: 0;
+}
+
+.platform-field-programs .platform-field-program {
+  min-width: 0;
+  max-width: calc((100% - 60px) / 2);
+}
+
+.platform-field-programs > button {
+  flex: 0 0 auto;
+  margin-inline-start: var(--spacing-1, 4px);
+}
+
+.platform-field-programs-popover {
+  width: min(350px, calc(100vw - 32px));
+  padding: 8px;
+}
+
+.platform-field-programs-popover ul {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.platform-field-programs-popover li {
+  padding: 9px 12px;
+  overflow-wrap: anywhere;
+}
+
+.platform-field-parameter {
+  --size-input-xs-height: 40px;
+  position: relative;
+  min-width: 0;
+}
+
+.platform-field-parameter button[aria-haspopup] {
+  width: 100%;
+}
+
+.platform-field-parameter:has(.platform-field-clear) button[aria-haspopup] {
+  padding-inline-end: 14px;
+}
+
+.platform-field-clear {
+  position: absolute;
+  inset-inline-end: 34px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 24px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.platform-field-parameter:is(:hover, :focus-within) .platform-field-clear {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.platform-field-parameter:is(:hover, :focus-within):has(.platform-field-clear) button[aria-haspopup] {
+  gap: 29px;
+}
+
+.platform-parameter-options {
+  min-width: 173px;
+}
+
+/* Finish closing before another cell opens its editor and receives focus. */
+[data-state="closed"]:has(> .platform-parameter-options) {
+  animation: none;
+}

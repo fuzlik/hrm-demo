@@ -16,7 +16,7 @@ import {
   type ColumnDef,
 } from '@games-alabuga/ui-kit-dev-redesign';
 import { ChevronDown, ChevronUp, Copy, FunnelX, History, RefreshCw, Upload } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   createDemoFields,
   fieldColumns,
@@ -27,9 +27,16 @@ import {
   type FieldStatus,
   type LibraryField,
 } from '../demo-data/fields';
-import type { AccessibleProgram, ArchivedProgram } from '../demo-data/programs';
+import { baseFieldParameters, platformFieldCatalog, platformFieldPrograms, type BaseFieldParameter } from '../demo-data/platform-fields';
+import type { AccessibleProgram, ArchivedProgram, Program } from '../demo-data/programs';
+import {
+  baseFieldParametersKey, readBaseFieldParameters, writeBaseFieldParameter, type BaseFieldAssignments,
+} from '../storage/base-field-parameters';
 import { downloadCsv } from './downloadCsv';
 import { FieldsHistoryModal } from './FieldsHistoryModal';
+import { normalizeSearch } from './LeadSearchSelect';
+import { BaseParameterCell, FieldPrograms } from './PlatformFieldCells';
+import './platform-fields.css';
 
 function readFieldsStub() {
   const stub = new URLSearchParams(window.location.search).get('fieldsStub');
@@ -69,13 +76,13 @@ function KeyCell({ value }: { value: string }) {
   );
 }
 
-function FieldName({ field }: { field: LibraryField }) {
+function FieldName({ field, showStatus = true }: { field: LibraryField; showStatus?: boolean }) {
   const { name, displayName, status, catalogKey } = field;
   const label = displayName ?? name;
   return (
     <div className="field-name">
       <span className="field-value" title={label}>{label}</span>
-      {status && !catalogKey && (
+      {showStatus && status && !catalogKey && (
         <Label className="field-status" size="xs" type="flat" color={statusColor[status]} rounded>
           {status}
         </Label>
@@ -208,6 +215,50 @@ const columns = [
   }),
 ] as ColumnDef<LibraryField>[];
 
+const unassigned = { value: 'unassigned', label: 'Не выбрано' };
+const baseParameterNames = new Map<string, string>(baseFieldParameters.map(({ value, label }) => [value, label]));
+const programFilterOptions = platformFieldPrograms.map(({ id, title }) => ({ value: id, label: title }));
+
+type PlatformFieldControls = {
+  assignments: BaseFieldAssignments;
+  canEdit: boolean;
+  onChange: (key: string, value: BaseFieldParameter | null) => void;
+};
+
+function programsForField(field: LibraryField): readonly Program[] {
+  if (field.key) return platformFieldCatalog.programs.get(field.catalogKey ?? field.key) ?? [];
+  const programs = field.children?.flatMap(programsForField) ?? [];
+  return [...new Map(programs.map((program) => [program.id, program])).values()];
+}
+
+function baseParameterForField(field: LibraryField, assignments?: BaseFieldAssignments) {
+  return assignments?.[field.catalogKey ?? field.key] ?? unassigned.value;
+}
+
+function platformColumns({ assignments, canEdit, onChange }: PlatformFieldControls) {
+  const [, ...details] = columns;
+  return [
+    column.list('key', {
+      id: 'programs', header: 'В программах', size: 300, minSize: 222, enableSorting: false,
+      filter: { options: programFilterOptions, popoverWidth: 350 },
+      cell: ({ row }) => <FieldPrograms programs={programsForField(row.original)} />,
+    }),
+    column.list((field) => baseParameterForField(field, assignments), {
+      id: 'baseParameter', header: 'Базовый параметр', size: 205, minSize: 178, enableSorting: false,
+      filter: { options: [...baseFieldParameters, unassigned], searchable: false, selectAll: false, popoverWidth: 270 },
+      cell: ({ row: { original } }) => original.key && original.status !== 'Удаленное'
+        ? <BaseParameterCell fieldKey={original.key} fieldName={original.name}
+          assignments={assignments} canEdit={canEdit} onChange={onChange} />
+        : '—',
+    }),
+    column.columnFilter('name', {
+      header: 'Поле', size: 151, minSize: 128, enableSorting: false,
+      cell: ({ row }) => <FieldName field={row.original} showStatus={false} />,
+    }),
+    ...details.map((detail) => ({ ...detail, size: 151, minSize: 128 })),
+  ] as ColumnDef<LibraryField>[];
+}
+
 function getFieldRowId({ id }: LibraryField) { return id; }
 
 const nestedColumnWidths = {
@@ -264,6 +315,9 @@ const fieldExpansion = {
 
 const filterDefaults = {
   status: [] as string[],
+  programs: [] as string[],
+  baseParameter: [] as string[],
+  name: '',
   type: [] as string[],
   stage: [] as string[],
   createdAt: { start: undefined, end: undefined } as { start?: Date; end?: Date },
@@ -289,24 +343,64 @@ function matchesDateRange(value: string, range?: { start?: Date; end?: Date }) {
 }
 
 export function ProgramFields({ program }: { program: AccessibleProgram | ArchivedProgram }) {
+  return <FieldLibrary program={program} />;
+}
+
+export function PlatformFields({ canEdit }: { canEdit: boolean }) {
+  const [assignments, setAssignments] = useState(readBaseFieldParameters);
+  const { showAlert } = useUiController();
+
+  useEffect(() => {
+    function sync(event: StorageEvent) {
+      if (!event.key || event.key === baseFieldParametersKey) setAssignments(readBaseFieldParameters());
+    }
+    window.addEventListener('storage', sync);
+    return () => window.removeEventListener('storage', sync);
+  }, []);
+
+  function changeParameter(key: string, value: BaseFieldParameter | null) {
+    if (!canEdit) return;
+    try {
+      setAssignments(writeBaseFieldParameter(key, value));
+    } catch (error) {
+      setAssignments(readBaseFieldParameters());
+      showAlert({ type: 'error', message: error instanceof RangeError ? error.message : 'Не удалось сохранить базовый параметр' });
+    }
+  }
+
+  return <FieldLibrary platform={{ assignments, canEdit, onChange: changeParameter }} />;
+}
+
+function FieldLibrary({ program, platform }: { program: AccessibleProgram | ArchivedProgram; platform?: undefined }
+  | { program?: undefined; platform: PlatformFieldControls }) {
   const [fieldsStub, setFieldsStub] = useState(readFieldsStub);
+  const programId = program?.id;
+  const canRead = !program || program.accessible;
   const fields = useMemo(() => {
-    if (fieldsStub === 'error' || fieldsStub === 'empty' || !program.accessible) return [];
-    return createDemoFields(program.id);
-  }, [fieldsStub, program.accessible, program.id]);
+    if (fieldsStub || !canRead) return [];
+    return programId ? createDemoFields(programId) : platformFieldCatalog.fields;
+  }, [fieldsStub, canRead, programId]);
   const groupedFields = useMemo(() => groupLibraryFields(fields), [fields]);
-  const controller = useDataTableController({ columns, defaultValues: filterDefaults });
-  const query = controller.searchValue.trim().toLocaleLowerCase('ru');
+  const tableColumns = useMemo(() => platform ? platformColumns(platform) : columns, [platform]);
+  const controller = useDataTableController({ columns: tableColumns, defaultValues: filterDefaults });
+  const query = normalizeSearch(controller.searchValue);
   const statusFilter = controller.filters.getValue('status');
+  const programFilter = controller.filters.getValue('programs');
+  const baseParameterFilter = controller.filters.getValue('baseParameter');
+  const nameFilter = normalizeSearch(controller.filters.getValue('name'));
   const typeFilter = controller.filters.getValue('type');
   const stageFilter = controller.filters.getValue('stage');
   const createdAtFilter = controller.filters.getValue('createdAt');
   const updatedAtFilter = controller.filters.getValue('updatedAt');
+  const assignments = platform?.assignments;
   const { rows, visibleFields, matchingGroups } = useMemo(() => {
     const matchingKeys = new Set<string>();
     const matchingGroups: Record<string, boolean> = {};
     function matchesFilters(field: LibraryField) {
       return (!statusFilter.length || Boolean(field.status && statusFilter.includes(field.status)))
+        && (!programFilter.length || programsForField(field).some(({ id }) => programFilter.includes(id)))
+        && (!baseParameterFilter.length || baseParameterFilter.includes(baseParameterForField(field, assignments)))
+        && (!nameFilter || normalizeSearch(field.displayName ?? field.name).includes(nameFilter))
         && (!typeFilter.length || typeFilter.includes(field.type))
         && (!stageFilter.length || stageFilter.includes(field.stage))
         && matchesDateRange(field.createdAt, createdAtFilter)
@@ -315,8 +409,12 @@ export function ProgramFields({ program }: { program: AccessibleProgram | Archiv
 
     function filterRows(rows: LibraryField[], parentMatches = false): LibraryField[] {
       return rows.flatMap((field) => {
-        const matchesText = parentMatches || !query || field.displayName?.toLocaleLowerCase('ru').includes(query)
-          || fieldColumns.some(({ key }) => field[key].toLocaleLowerCase('ru').includes(query));
+        const matchesText = parentMatches || !query || normalizeSearch(field.displayName ?? '').includes(query)
+          || fieldColumns.some(({ key }) => normalizeSearch(field[key]).includes(query))
+          || Boolean(assignments && (
+            normalizeSearch(baseParameterNames.get(baseParameterForField(field, assignments)) ?? '').includes(query)
+            || programsForField(field).some(({ title }) => normalizeSearch(title).includes(query))
+          ));
         const children = field.children && filterRows(field.children, matchesText);
         const matches = matchesText && Boolean(field.key) && matchesFilters(field);
         if (matches) matchingKeys.add(field.catalogKey ?? field.key);
@@ -327,11 +425,12 @@ export function ProgramFields({ program }: { program: AccessibleProgram | Archiv
 
     const rows = filterRows(groupedFields);
     return { rows, visibleFields: fields.filter(({ key }) => matchingKeys.has(key)), matchingGroups };
-  }, [fields, groupedFields, query, statusFilter, typeFilter, stageFilter, createdAtFilter, updatedAtFilter]);
+  }, [fields, groupedFields, query, statusFilter, programFilter, baseParameterFilter, nameFilter,
+    typeFilter, stageFilter, createdAtFilter, updatedAtFilter, assignments]);
   const hasQueryOrFilters = Boolean(controller.searchValue || controller.filters.activeCount);
   const revealMatches = Boolean(query || controller.filters.activeCount);
   const [expansion, setExpansion] = useState<{ signature: string; expanded: true | Record<string, boolean> }>();
-  const signature = revealMatches ? JSON.stringify([query, statusFilter, typeFilter, stageFilter, createdAtFilter, updatedAtFilter]) : '';
+  const signature = revealMatches ? JSON.stringify([query, controller.filters.values]) : '';
   const expanded = expansion?.signature === signature ? expansion.expanded : revealMatches ? matchingGroups : {};
   const emptyState = fieldsStub === 'error' ? (
     <Plug
@@ -362,7 +461,7 @@ export function ProgramFields({ program }: { program: AccessibleProgram | Archiv
           В библиотеке пока нет полей
         </Text>
       )}
-      subtitle="Здесь появятся поля, полученные из 1С для этой программы."
+      subtitle={platform ? 'Здесь появятся поля, полученные из 1С для программ.' : 'Здесь появятся поля, полученные из 1С для этой программы.'}
     />
   ) : (
     <Plug
@@ -389,21 +488,29 @@ export function ProgramFields({ program }: { program: AccessibleProgram | Archiv
   const [historyOpen, setHistoryOpen] = useState(false);
 
   function exportFields() {
-    downloadCsv(`${program.id}-fields.csv`, [
-      fieldColumns.map(({ title }) => title),
-      ...visibleFields.map((field) => fieldColumns.map(({ key }) => field[key])),
+    const headings = fieldColumns.map(({ title }) => title);
+    downloadCsv(programId ? `${programId}-fields.csv` : 'library-fields.csv', [
+      platform ? ['В программах', 'Базовый параметр', ...headings] : headings,
+      ...visibleFields.map((field) => {
+        const data = fieldColumns.map(({ key }) => field[key]);
+        return platform ? [
+          programsForField(field).map(({ title }) => title).join(', '),
+          baseParameterNames.get(baseParameterForField(field, assignments)) ?? '',
+          ...data,
+        ] : data;
+      }),
     ]);
   }
 
   return (
     <>
       <Table
-        aria-label={`Библиотека полей программы «${program.title}»`}
-        className="fields-table"
+        aria-label={program ? `Библиотека полей программы «${program.title}»` : 'Библиотека полей'}
+        className={platform ? 'fields-table platform-fields-table' : 'fields-table'}
         tableClassName="fields-grid"
         cellClassName="fields-cell"
         data={rows}
-        columns={columns}
+        columns={tableColumns}
         getRowId={getFieldRowId}
         {...fieldExpansion}
         expanded={expanded}
@@ -436,7 +543,7 @@ export function ProgramFields({ program }: { program: AccessibleProgram | Archiv
                   />
                 </div>
                 <span className="programs-count" aria-live="polite">
-                  Кол-во полей: <strong>{fieldsStub === 'error' || !program.accessible ? 0 : visibleFields.length}</strong>
+                  Кол-во полей: <strong>{visibleFields.length}</strong>
                 </span>
                 <Button
                   className="programs-reset"
@@ -460,7 +567,7 @@ export function ProgramFields({ program }: { program: AccessibleProgram | Archiv
         }}
       />
       <FieldsHistoryModal
-        programId={program.id}
+        programId={programId ?? 'platform'}
         open={historyOpen}
         onOpenChange={setHistoryOpen}
       />
